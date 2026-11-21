@@ -5,7 +5,7 @@
 int main(void) {
   unsigned char key[32] = "01234567890123456789012345678901";
   unsigned char iv[16]  = "0123456789012345";
-  const char *message = "Hello CP460A! Testing AES encryption.";
+  const char *message = "AES Testing";
   unsigned char ciphertext[256];
   unsigned char decrypted[256];
   int cipher_len = aes_encrypt((unsigned char *)message, strlen(message), key, iv, ciphertext);
@@ -15,7 +15,7 @@ int main(void) {
     return 1;
   }
 
-  printf("Original:   %s\n", message);
+  printf("Plaintext:   %s\n", message);
   printf("Ciphertext (hex): ");
 
   for (int i = 0; i < cipher_len; i++) {
