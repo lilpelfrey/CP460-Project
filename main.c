@@ -3,7 +3,8 @@
 #include "aes.h"
 
 int main(void) {
-  unsigned char key[32] = "01234567890123456789012345678901";
+  // make a random 32 bit key
+  unsigned char key[32] = "12131425358395682048506738402857";
   unsigned char iv[16]  = "0123456789012345";
   const char *message = "AES Testing";
   unsigned char ciphertext[256];
@@ -23,9 +24,10 @@ int main(void) {
   }
 
   printf("\n");
-
+  
   int dec_len = aes_decrypt(ciphertext, cipher_len, key, iv, decrypted);
 
+  // empty decryption
   if (dec_len < 0) {
     printf("Decryption failed.\n");
     return 1;
