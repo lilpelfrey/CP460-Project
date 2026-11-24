@@ -3,7 +3,7 @@
 #include "aes.h"
 
 int main(void) {
-  // make a random 32 bit key
+  //
   unsigned char key[32] = "12131425358395682048506738402857";
   unsigned char iv[16]  = "0123456789012345";
   const char *message = "AES Testing";
