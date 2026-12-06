@@ -4,8 +4,8 @@
 
 int main(void) {
   //
-  unsigned char key[32] = "12131425358395682048506738402857";
-  unsigned char iv[16]  = "0123456789012345";
+  unsigned char key[] = "12131425358395682048506738402857";
+  unsigned char iv[]  = "0123456789012345";
   const char *message = "AES Testing";
   unsigned char ciphertext[256];
   unsigned char decrypted[256];
@@ -36,5 +36,12 @@ int main(void) {
   decrypted[dec_len] = '\0';
 
   printf("Decrypted:  %s\n", decrypted);
+  if (dec_len != (int)strlen(message) ||
+      memcmp(message, decrypted, (size_t)dec_len) != 0) {
+    printf("Round-trip verification failed.\n");
+    return 1;
+  }
+  printf("Round-trip verification passed.\n");
   return 0;
 }
+

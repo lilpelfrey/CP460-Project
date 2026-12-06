@@ -3,6 +3,9 @@
 #include <openssl/evp.h>
 #include "aes.h"
 
+static int passed = 0;
+static int failed = 0;
+
 /* Helper using OpenSSL directly so we don't depend on Person 1's code */
 static int helper_encrypt(const unsigned char *pt, int pt_len,
                           const unsigned char *key, const unsigned char *iv,
@@ -37,16 +40,18 @@ static void run_recovery_test(const char *label, const unsigned char *msg, int m
     int dec_len = aes_decrypt(ct, ct_len, key, iv, recovered);
 
     if (dec_len == msg_len && (msg_len == 0 || memcmp(msg, recovered, msg_len) == 0)) {
+        ++passed;
         printf("[PASS] %s (recovered %d bytes)\n", label, dec_len);
     } else {
+        ++failed;
         printf("[FAIL] %s (expected %d bytes, got %d)\n", label, msg_len, dec_len);
     }
 }
 
 int main(void) {
-    unsigned char key[32] = "01234567890123456789012345678901";
-    unsigned char iv[16]  = "0123456789012345";
-    unsigned char wrong_key[32] = "99999999999999999999999999999999";
+    unsigned char key[] = "01234567890123456789012345678901";
+    unsigned char iv[]  = "0123456789012345";
+    unsigned char wrong_key[] = "99999999999999999999999999999999";
 
     /* 1. Valid recovery cases */
     const unsigned char *empty_msg = (const unsigned char *)"";
@@ -68,31 +73,42 @@ int main(void) {
 
     if (aes_decrypt(NULL, ct_len, key, iv, out) == -1 &&
         aes_decrypt(ct, 0, key, iv, out) == -1) {
+        ++passed;
         printf("[PASS] NULL pointer and zero-length rejected\n");
     } else {
+        ++failed;
         printf("[FAIL] NULL pointer or zero-length check\n");
     }
 
     if (aes_decrypt(ct, ct_len, wrong_key, iv, out) == -1) {
-        printf("[PASS] Wrong key rejected\n");
+        ++passed;
+        printf("[PASS] Fixed wrong-key fixture failed padding check\n");
     } else {
-        printf("[FAIL] Wrong key should have failed\n");
+        ++failed;
+        printf("[FAIL] Fixed wrong-key fixture unexpectedly passed padding\n");
     }
 
     unsigned char tampered[128];
     memcpy(tampered, ct, ct_len);
     tampered[ct_len - 1] ^= 0xFF; // Flip bits in final/padding block
     if (aes_decrypt(tampered, ct_len, key, iv, out) == -1) {
-        printf("[PASS] Tampered ciphertext rejected\n");
+        ++passed;
+        printf("[PASS] Fixed tampered fixture failed padding check\n");
     } else {
-        printf("[FAIL] Tampered ciphertext should have failed\n");
+        ++failed;
+        printf("[FAIL] Fixed tampered fixture unexpectedly passed padding\n");
     }
 
     if (aes_decrypt(ct, ct_len - 1, key, iv, out) == -1) {
+        ++passed;
         printf("[PASS] Truncated ciphertext rejected\n");
     } else {
+        ++failed;
         printf("[FAIL] Truncated ciphertext should have failed\n");
     }
 
-    return 0;
+    /* CBC padding checks are not general authentication of ciphertext. */
+    printf("Summary: %d passed, %d failed\n", passed, failed);
+    return failed ? 1 : 0;
 }
+

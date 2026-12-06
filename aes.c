@@ -1,7 +1,7 @@
 #include "aes.h"
 #include <openssl/evp.h>
 
-// INSERT ENCRPYTION HERE
+// Encryption is implemented separately in aes_encrypt.c.
 
 
 // decrytpion
@@ -25,7 +25,7 @@ int aes_decrypt (const unsigned char *ciphertext, int ciphertext_length,const un
 
   // initialize decryption
   if (EVP_DecryptInit_ex (ctx, EVP_aes_256_cbc (), NULL, key, iv) != 1) {
-    EV_SIPHER_CTX_free (ctx);
+    EVP_CIPHER_CTX_free (ctx);
     return -1;
   }
 
@@ -35,16 +35,19 @@ int aes_decrypt (const unsigned char *ciphertext, int ciphertext_length,const un
     return -1;
   }
 
-  // finish decryption adn validate
-  if (EVP_DecryptFinal_ex (ctw, plaintext + len, &len) <= 0) {
+  plaintext_length = len;
+
+  // Finish decryption and check padding.
+  if (EVP_DecryptFinal_ex (ctx, plaintext + plaintext_length, &len) != 1) {
     EVP_CIPHER_CTX_free (ctx);
     return -1;
   }
 
-  plaintext_length += len
+  plaintext_length += len;
 
   // free EVP_CIPHER_CTX and return number of decrypted bytes
   EVP_CIPHER_CTX_free (ctx);
   return plaintext_length;
   
 }
+
